@@ -30,15 +30,15 @@ def IsEar {G : SimpleGraph V} (H P : G.Subgraph) : Prop :=
 vertex by repeatedly adjoining ears `P` over the current subgraph `H'`
 that satisfy the extra condition `Q H' P`. -/
 inductive EarBuilt (G : SimpleGraph V) (Q : G.Subgraph → G.Subgraph → Prop) :
-    G.Subgraph → Prop
-  | root (v : V) : EarBuilt G Q (G.singletonSubgraph v)
-  | step {H P : G.Subgraph} :
-      EarBuilt G Q H → IsEar H P → Q H P → EarBuilt G Q (H ⊔ P)
+    ℕ → G.Subgraph → Prop
+  | root (v : V) : EarBuilt G Q 0 (G.singletonSubgraph v)
+  | step {k: ℕ}{H P : G.Subgraph} :
+      EarBuilt G Q k H → IsEar H P → Q H P → EarBuilt G Q (k+1) (H ⊔ P)
 
 /-- Extra condition for *open* ear decompositions: every ear is a path ear,
 except that the first ear.-/
-def IsOpenStep {G : SimpleGraph V} (H _P : G.Subgraph) : Prop :=
-  H.verts.Subsingleton ∨ IsPathEar H _P
+def IsOpenStep {G : SimpleGraph V} (H P : G.Subgraph) : Prop :=
+  H.verts.Subsingleton ∨ IsPathEar H P
 
 /-- Extra condition for *odd* ear decompositions: every ear has odd length.-/
 def IsOddStep {G : SimpleGraph V} (_H P : G.Subgraph) : Prop :=
@@ -47,12 +47,12 @@ def IsOddStep {G : SimpleGraph V} (_H P : G.Subgraph) : Prop :=
 /-- `G` has an ear decomposition: the inclusion wise maximal subgraph `⊤`
 can be built from ears.-/
 def HasEarDecomposition (G : SimpleGraph V) : Prop :=
-  EarBuilt G (fun _ _ => True) ⊤
+  ∃k : ℕ , EarBuilt G (fun _ _ => True) k ⊤
 
 /-- `G` has an open ear decomposition. -/
 def HasOpenEarDecomposition (G : SimpleGraph V) : Prop :=
-  EarBuilt G IsOpenStep ⊤
+  ∃k : ℕ ,EarBuilt G IsOpenStep k ⊤
 
 /-- `G` has an odd ear decomposition. -/
 def HasOddEarDecomposition (G : SimpleGraph V) : Prop :=
-  EarBuilt G IsOddStep ⊤
+  ∃k : ℕ ,EarBuilt G IsOddStep k ⊤
