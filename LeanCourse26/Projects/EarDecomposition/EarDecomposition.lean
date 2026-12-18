@@ -73,8 +73,37 @@ theorem IsPathEar.edgeDisjoint {G: SimpleGraph V} {H P : G.Subgraph}
 
 /--A circuit ear is edge disjoint from the current subgraph-/
 theorem IsCircuitEar.edgeDisjoint{G: SimpleGraph V} {H P : G.Subgraph}
-    (h: IsCircuitEar H P ) : H.edgeSet ∩ P.edgeSet = ∅ :=
-    by sorry
+    (h: IsCircuitEar H P ) : H.edgeSet ∩ P.edgeSet = ∅ := by
+    unfold IsCircuitEar at h
+    rcases h with
+    ⟨u, c, hc, hP, hu, hsupp⟩
+    by_contra h'
+    push Not at h'
+    obtain ⟨e, he⟩ := h'
+    rcases e with ⟨x, y⟩
+    change s(x, y) ∈ H.edgeSet ∩ P.edgeSet at he
+    have heH : s(x, y) ∈ H.edgeSet := he.1
+    have heP : s(x, y) ∈ P.edgeSet := he.2
+    have heP' : s(x, y) ∈ c.toSubgraph.edgeSet := by
+      simpa [← hP] using heP
+    have hce : s(x, y) ∈ c.edges :=
+      (SimpleGraph.Walk.mem_edges_toSubgraph c).mp heP'
+    have hxsupp : x ∈ c.support :=
+  SimpleGraph.Walk.mem_support_of_mem_edges hce (Sym2.mem_mk_left x y)
+    have hysupp : y ∈ c.support :=
+  SimpleGraph.Walk.mem_support_of_mem_edges hce (Sym2.mem_mk_right x y)
+    have hxH : x ∈ H.verts :=
+  H.mem_verts_of_mem_edge heH (Sym2.mem_mk_left x y)
+    have hyH : y ∈ H.verts :=
+  H.mem_verts_of_mem_edge heH (Sym2.mem_mk_right x y)
+    have hxu : x = u := hsupp x hxsupp hxH
+    have hyu : y = u := hsupp y hysupp hyH
+    have hxy : ¬ (x = y) := by
+      exact SimpleGraph.ne_of_adj H.spanningCoe heH
+    rw[hxu, hyu] at hxy
+    apply hxy
+    rfl
+
 /--A ear is edge disjoint from the current -/
 theorem IsEar.edgeDisjoint {G: SimpleGraph V} {H P : G.Subgraph}
     (h: IsEar H P ) : H.edgeSet ∩ P.edgeSet = ∅ :=
