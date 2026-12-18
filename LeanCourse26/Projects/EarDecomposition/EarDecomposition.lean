@@ -95,8 +95,35 @@ theorem IsEar.ncard_add_one [Finite V] {G : SimpleGraph V} {H P : G.Subgraph}
     cases h with
     | inl hpath =>
       obtain ⟨u, v, p, hp_path, huv, hP, huH, hvH, hmeet, hdisj⟩ := hpath
+      have h2 : (P.verts \ H.verts).ncard = (P.verts).ncard - 2 := by
+        have hinter: P.verts ∩ H.verts = {u,v} := by
+          sorry
+        rw [<- Set.sdiff_self_inter]
+        rw [hinter]
+        have hsub : ({u, v} : Set V) ⊆ P.verts :=
+          hinter ▸ Set.inter_subset_left
+        rw [Set.ncard_sdiff hsub, Set.ncard_pair huv]
+      rw [h2]
+      have he : (P.edgeSet \ H.edgeSet).ncard = P.edgeSet.ncard := by
+        rw [<- Set.sdiff_self_inter]
+        rw [Set.inter_comm]
+        rw [hdisj]
+        rw [Set.sdiff_empty]
+      rw [he]
       subst hP
-      sorry
+      have hes : p.toSubgraph.edgeSet.ncard = p.edges.length := by
+        sorry
+      have hvs : p.toSubgraph.verts.ncard = p.support.length := by
+        sorry
+      rw [hes, hvs]
+      rw [SimpleGraph.Walk.length_support, SimpleGraph.Walk.length_edges]
+
+      have hpos : 0 < p.length := by
+        cases p with
+        | nil => exact (huv rfl).elim
+        | cons _ _ => simp
+
+      omega
     | inr hcircuit =>
       obtain ⟨u, c, hc_cycle, hP, huH, hmeet⟩ := hcircuit
       subst hP
