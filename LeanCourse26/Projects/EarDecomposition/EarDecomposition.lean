@@ -63,6 +63,64 @@ def HasOddEarDecomposition (G : SimpleGraph V) : Prop :=
 
 
 -- Theorems
+/-- cardinality of edgeset  is lenght of trail-/
+theorem Walk.IsTrail.ncard_edgeSet{G : SimpleGraph V} {u v : V}
+  {p : G.Walk u v} (hp : p.IsTrail) :
+    p.toSubgraph.edgeSet.ncard = p.length := by
+    classical
+    have h1 : p.toSubgraph.edgeSet = ↑p.edges.toFinset := by
+      ext e
+      simp
+    rw [h1, Set.ncard_coe_finset,
+      List.toFinset_card_of_nodup hp.edges_nodup]
+    aesop
+
+/-- number of vertecies of a path is lenght (number of edges) + 1-/
+theorem Walk.IsPath.ncard_verts {G : SimpleGraph V} {u v : V} {p : G.Walk u v} (hp : p.IsPath) :
+    p.toSubgraph.verts.ncard = p.length + 1 := by
+    have hvs : p.toSubgraph.verts.ncard = p.support.length := by
+        classical
+        have h1 : p.toSubgraph.verts = ↑p.support.toFinset := by
+          ext x
+          simp [SimpleGraph.Walk.verts_toSubgraph]
+        rw [h1, Set.ncard_coe_finset,
+          List.toFinset_card_of_nodup hp.support_nodup]
+    rw [<- p.length_support]
+    exact hvs
+
+/-- cardinality of vertex set is length of cycle -/
+theorem Walk.IsCycle.ncard_verts {G : SimpleGraph V} {u : V} {c : G.Walk u u}
+    (hc : c.IsCycle) :
+    c.toSubgraph.verts.ncard = c.length := by
+  classical
+  have hset : c.toSubgraph.verts = (c.support.tail.toFinset : Set V) := by
+    ext v
+    simp only [Walk.mem_verts_toSubgraph, Finset.mem_coe, List.mem_toFinset]
+    cases hc_eq : c with
+    | nil => exact absurd hc_eq (SimpleGraph.Walk.IsCircuit.ne_nil hc.isCircuit)
+    | @cons _ w _ hadj p =>
+      simp only [Walk.support_cons, List.tail_cons, List.mem_cons]
+      aesop
+  rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hc.support_nodup]
+  simp [Walk.length_support]
+
+/-- for a path ear P exactly the endpoints intersect with current subgraph H-/
+theorem IsPathEar.verts_inter {G : SimpleGraph V} {H P : G.Subgraph} (h : IsPathEar H P) :
+    ∃ u v, u ≠ v ∧ P.verts ∩ H.verts = {u, v} := by
+    obtain ⟨u, v, p, hp_path, huv, hP, huH, hvH, hmeet, hdisj⟩ := h
+    have hinter: P.verts ∩ H.verts = {u,v} := by
+      ext x
+      aesop
+    use u
+    use v
+
+/-- for a Circuit Ear P exactly the endpoint intersects with current subraph H-/
+theorem IsCircuitEar.verts_inter {G : SimpleGraph V} {H P : G.Subgraph} (h : IsCircuitEar H P) :
+    ∃ u, P.verts ∩ H.verts = {u} := by
+    obtain ⟨u, c, hc_cycle, hP, huH, hmeet⟩ := h
+    use u
+    ext x
+    aesop
 
 /--A path ear is edge disjoint from the current subgraph-/
 theorem IsPathEar.edgeDisjoint {G: SimpleGraph V} {H P : G.Subgraph}
