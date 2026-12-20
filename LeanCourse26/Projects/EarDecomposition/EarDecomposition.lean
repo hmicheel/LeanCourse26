@@ -1,6 +1,8 @@
 
 import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
+import Mathlib.Combinatorics.SimpleGraph.Matching
 import Mathlib.Tactic
 
 namespace SimpleGraph
@@ -58,6 +60,17 @@ def HasOpenEarDecomposition (G : SimpleGraph V) : Prop :=
 /-- `G` has an odd ear decomposition. -/
 def HasOddEarDecomposition (G : SimpleGraph V) : Prop :=
   ∃k : ℕ ,EarBuilt G IsOddStep k ⊤
+
+
+/-- simple Graph is k vertex connected if removing any k vertecies leaves the graph connected-/
+def IsKConnected [Finite V] (G : SimpleGraph V) (k : ℕ) : Prop :=
+  k < Nat.card V ∧ ∀ S : Set V, S.ncard < k → (G.induce Sᶜ).Connected
+
+/-- A simple graph is factor-critical if for every vertex v,
+the induced subgraph G-v has a perfect matching. -/
+def IsFactorCritical {V : Type*} (G : SimpleGraph V) : Prop :=
+  ∀ v : V, ∃ M : (G.induce {v}ᶜ).Subgraph, M.IsPerfectMatching
+
 
 -- Examples of ear decompositions
 
@@ -281,3 +294,20 @@ theorem EarBuilt.card_ears [Finite V] {G : SimpleGraph V} {n : ℕ}
     (h : EarBuilt G (fun _ _ => True) n ⊤) :
     n + Nat.card V = G.edgeSet.ncard + 1 := by
   simpa using h.ncard_eq
+
+
+
+theorem two_vertex_connected_open_ear_decomposition
+    [Finite V] {G : SimpleGraph V} :
+    G.IsKConnected 2 ↔ G.HasOpenEarDecomposition := by
+    sorry
+
+theorem two_edge_connected_ear_decompostion
+    [Finite V] {G : SimpleGraph V}:
+    G.IsEdgeConnected 2 ↔ G.HasEarDecomposition := by
+    sorry
+
+theorem factor_critical_odd_ear_decomposition
+    [Finite V] {G : SimpleGraph V}:
+    G.IsFactorCritical ↔ G.HasOddEarDecomposition := by
+    sorry
