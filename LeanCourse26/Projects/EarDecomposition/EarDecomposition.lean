@@ -172,6 +172,47 @@ theorem IsEar.edgeDisjoint {G: SimpleGraph V} {H P : G.Subgraph}
     | inr hcircuit =>
       exact IsCircuitEar.edgeDisjoint hcircuit
 
+/-- Adjoining a path ear adds exactly one more edge than it adds vertices-/
+theorem IsPathEar.ncard_diff [Finite V] {G : SimpleGraph V} {H P : G.Subgraph} (h : IsPathEar H P) :
+    (P.verts \ H.verts).ncard + 1 = (P.edgeSet \ H.edgeSet).ncard := by
+    rw [<- Set.sdiff_self_inter]
+    obtain ⟨u', v', huv', h_inter⟩ := h.verts_inter
+    have h_sub : ({u', v'} : Set V) ⊆ P.verts := by
+      rw [← h_inter]
+      exact Set.inter_subset_left
+    rw[h_inter, Set.ncard_sdiff h_sub,  Set.ncard_pair huv']
+    rw[<- Set.sdiff_self_inter, Set.inter_comm, IsPathEar.edgeDisjoint h]
+    simp
+    rw[]
+    obtain ⟨_, _, p, hp_path, huv, hP, _, _, _, _⟩ := h
+    subst hP
+    rw[Walk.IsTrail.ncard_edgeSet hp_path.isTrail,  Walk.IsPath.ncard_verts hp_path]
+    have hpos : 0 < p.length := by
+        cases p with
+        | nil => exact (huv rfl).elim
+        | cons _ _ => simp
+    omega
+/-- Adjoining a circuit ear adds exactly one more edge than it adds vertices-/
+theorem IsCircuitEar.ncard_diff [Finite V] {G : SimpleGraph V} {H P : G.Subgraph}
+  (h : IsCircuitEar H P) :
+    (P.verts \ H.verts).ncard + 1 = (P.edgeSet \ H.edgeSet).ncard := by
+    rw [<- Set.sdiff_self_inter]
+    obtain ⟨u', h_inter⟩ := h.verts_inter
+    have h_sub : ({u'} : Set V) ⊆ P.verts := by
+      rw [← h_inter]
+      exact Set.inter_subset_left
+    rw[h_inter, Set.ncard_sdiff h_sub]
+    rw [<- Set.sdiff_self_inter, Set.inter_comm, IsCircuitEar.edgeDisjoint h]
+    simp
+    obtain ⟨u, c, hc_cycle, hP, huH, hmeet⟩ := h
+    subst hP
+    rw[Walk.IsTrail.ncard_edgeSet hc_cycle.isTrail,  Walk.IsCycle.ncard_verts hc_cycle]
+    have hpos : 0 < c.length := by
+        cases c with
+        | nil => aesop
+        | cons _ _ => simp
+    omega
+
 /-- Adjoining an ear adds exactly one more edge than it adds vertices:
 |V(H ⊔ P)| - |V(H)| + 1 = |E(H ⊔ P)| - |E(H)| -/
 theorem IsEar.ncard_add_one [Finite V] {G : SimpleGraph V} {H P : G.Subgraph}
@@ -182,92 +223,9 @@ theorem IsEar.ncard_add_one [Finite V] {G : SimpleGraph V} {H P : G.Subgraph}
   have h' : (P.verts \ H.verts).ncard + 1 = (P.edgeSet \ H.edgeSet).ncard := by
     cases h with
     | inl hpath =>
-      obtain ⟨u, v, p, hp_path, huv, hP, huH, hvH, hmeet, hdisj⟩ := hpath
-      have h2 : (P.verts \ H.verts).ncard = (P.verts).ncard - 2 := by
-        have hinter: P.verts ∩ H.verts = {u,v} := by
-          ext x
-          aesop
-        rw [<- Set.sdiff_self_inter]
-        rw [hinter]
-        have hsub : ({u, v} : Set V) ⊆ P.verts :=
-          hinter ▸ Set.inter_subset_left
-        rw [Set.ncard_sdiff hsub, Set.ncard_pair huv]
-      rw [h2]
-      have he : (P.edgeSet \ H.edgeSet).ncard = P.edgeSet.ncard := by
-        rw [<- Set.sdiff_self_inter]
-        rw [Set.inter_comm]
-        rw [hdisj]
-        rw [Set.sdiff_empty]
-      rw [he]
-      subst hP
-      have hes : p.toSubgraph.edgeSet.ncard = p.edges.length := by
-        classical
-        have h1 : p.toSubgraph.edgeSet = ↑p.edges.toFinset := by
-          ext e
-          simp
-        rw [h1, Set.ncard_coe_finset,
-          List.toFinset_card_of_nodup hp_path.isTrail.edges_nodup]
-      have hvs : p.toSubgraph.verts.ncard = p.support.length := by
-        classical
-        have h1 : p.toSubgraph.verts = ↑p.support.toFinset := by
-          ext x
-          simp [SimpleGraph.Walk.verts_toSubgraph]
-        rw [h1, Set.ncard_coe_finset,
-          List.toFinset_card_of_nodup hp_path.support_nodup]
-      rw [hes, hvs]
-      rw [SimpleGraph.Walk.length_support, SimpleGraph.Walk.length_edges]
-
-      have hpos : 0 < p.length := by
-        cases p with
-        | nil => exact (huv rfl).elim
-        | cons _ _ => simp
-
-      omega
+      exact IsPathEar.ncard_diff hpath
     | inr hcircuit =>
-      obtain ⟨u, c, hc_cycle, hP, huH, hmeet⟩ := hcircuit
-      rw [<- Set.sdiff_self_inter]
-      have hinter: P.verts ∩ H.verts = {u} := by
-        ext x
-        aesop
-      rw [hinter]
-      have hu_sub : {u} ⊆ P.verts := by aesop
-      rw [Set.ncard_sdiff hu_sub]
-      simp
-      rw [<- Set.sdiff_self_inter]
-      have hdisj : H.edgeSet ∩ P.edgeSet = ∅ :=
-        IsCircuitEar.edgeDisjoint ⟨u, c, hc_cycle, hP, huH, hmeet⟩
-      rw [Set.inter_comm, hdisj]
-      simp
-      subst hP
-      have h2:  c.toSubgraph.verts.ncard = c.toSubgraph.edgeSet.ncard := by
-        classical
-        have hverts : (c.toSubgraph).verts.ncard = c.length := by
-          have hset : (c.toSubgraph).verts = (c.support.tail.toFinset : Set V) := by
-            ext v
-            simp only [Walk.mem_verts_toSubgraph, Finset.mem_coe, List.mem_toFinset]
-            cases hc : c with
-            | nil => exact absurd hc hc_cycle.ne_nil
-            | @cons _ w _ hadj p =>
-              simp only [Walk.support_cons, List.tail_cons, List.mem_cons]
-              aesop
-          rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hc_cycle.support_nodup]
-          simp [Walk.length_support]
-        have hedges : (c.toSubgraph).edgeSet.ncard = c.length := by
-          have hset : (c.toSubgraph).edgeSet = (c.edges.toFinset : Set (Sym2 V)) := by
-            aesop
-          rw [hset, Set.ncard_coe_finset,
-           List.toFinset_card_of_nodup hc_cycle.isTrail.edges_nodup, Walk.length_edges]
-        exact hverts.trans hedges.symm
-      rw [← h2]
-      have hpos : 0 < c.toSubgraph.verts.ncard := by
-        have hu : u ∈ c.toSubgraph.verts := hu_sub (by simp)
-        by_contra h0
-        rw [Nat.not_lt, Nat.le_zero] at h0
-        have hempty : c.toSubgraph.verts = ∅ := (Set.ncard_eq_zero (Set.toFinite _)).mp h0
-        rw [hempty] at hu
-        exact Set.notMem_empty u hu
-      omega
-
+      exact IsCircuitEar.ncard_diff hcircuit
   rw[Set.union_comm,  <- Set.ncard_sdiff_add_ncard, Set.union_comm,
    <-Set.ncard_sdiff_add_ncard, <- h']
   omega
