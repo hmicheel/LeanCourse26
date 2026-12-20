@@ -59,6 +59,41 @@ def HasOpenEarDecomposition (G : SimpleGraph V) : Prop :=
 def HasOddEarDecomposition (G : SimpleGraph V) : Prop :=
   ∃k : ℕ ,EarBuilt G IsOddStep k ⊤
 
+-- Examples of ear decompositions
+
+def triangle : SimpleGraph (Fin 3) :=
+  SimpleGraph.fromEdgeSet {s(0, 1), s(1, 2), s(2, 0)}
+
+
+
+theorem triangle_has_ear_decomposition :
+    HasEarDecomposition triangle := by
+  have h01 : triangle.Adj 0 1 := by simp [triangle]
+  have h12 : triangle.Adj 1 2 := by simp [triangle]
+  have h20 : triangle.Adj 2 0 := by simp [triangle]
+  let c : triangle.Walk 0 0 :=
+    .cons h01 (.cons h12 (.cons h20 .nil))
+  have hc : c.IsCycle := by
+    rw [Walk.cons_isCycle_iff]
+    constructor
+    · simp
+    · simp
+  have key : (⊤ : triangle.Subgraph)
+      = triangle.singletonSubgraph 0 ⊔ c.toSubgraph := by
+    refine Subgraph.ext ?_ ?_
+    · ext x
+      fin_cases x <;> simp [c]
+    · ext x y
+      rw [show ((⊤ : triangle.Subgraph).Adj x y ↔ triangle.Adj x y) from Iff.rfl]
+      simp only [c, Walk.toSubgraph, Subgraph.sup_adj, subgraphOfAdj_adj]
+      fin_cases x <;> fin_cases y <;> simp [triangle]
+
+  refine ⟨1, ?_⟩
+  rw [key]
+  exact EarBuilt.step (EarBuilt.root 0)
+    (Or.inr ⟨0, c, hc, rfl, Set.mem_singleton _,
+      fun w _ hw => hw⟩)
+    trivial
 
 
 
