@@ -1,13 +1,6 @@
 \documentclass{beamer}
 
-\newenvironment{customdef}[1]{%
-  \vspace{\envskip}%
-  \noindent\envtitle{#1}%
-}{%
-  \par\vspace{\envskip}%
-}
-
-
+\usepackage{tikz}
 
 
 \title{Ear Decompositions for Simple Graphs}
@@ -17,10 +10,9 @@
 \frame{\titlepage}
 
 \begin{frame}
-
-\begin{definition}
+\frametitle{Definition of Ear-Decomposition}
   \vspace{0.3em}
-An \emph{Ear-Decomposition} of a simple Graph \(G = (V,E)\) is a sequence of subgraphs
+An \emph{ear-decomposition} of a simple Graph \(G = (V,E)\) is a sequence of subgraphs
 \(P_0, P_1, \ldots, P_k\) of \(G\), such that \(P_0\) is a
 single vertex, \(\{V(P_1), \ldots, V(P_k)\}\) are a partition of
 \(V\), and for \(i = 1, \ldots, k\) it holds:
@@ -38,15 +30,53 @@ are called \emph{ears}.
 For an ear \(P\) denote with \(\mathrm{in}(P)\) the Set of
 \emph{internal vertices}. The length of an ear is the number of its edges.
 \begin{itemize}
-    \item An Ear is called \emph{odd}, if its length is odd.
+    \item An ear is called \emph{odd}, if its length is odd.
 \end{itemize}
 
 \vspace{0.3em}
-An Ear-Decomposition is called \emph{open}, if \(P_2, \ldots, P_k\) are Paths,
+An ear-decomposition is called \emph{open}, if \(P_2, \ldots, P_k\) are Paths,
 and is called \emph{odd}, if all ears are odd.
-\end{definition}
 \end{frame}
 
+\begin{frame}
+  \frametitle{Example of odd ear-decomposition}
+    \begin{tikzpicture}[scale=0.9]
+        \node[circle, draw = black, inner sep=1pt] (1) at (2, 0){{3}};
+        \node[circle, draw = black, inner sep=1pt] (2) at (3, -1){{5}};
+        \node[circle, draw = black, inner sep=1pt] (3) at (4, 0){{5}};
+        \node[circle, draw = black, inner sep=1pt] (4) at (5, -1){{4}};
+        \node[circle, draw = black, inner sep=1pt] (5) at (6, -1){4};
+        \node[circle, draw = black, inner sep=1pt] (6) at (1, -1){{3}};
+        \node[circle, draw = black, inner sep=1pt] (7) at (4, -2){{4}};
+        \node[circle, draw = black, inner sep=1pt] (8) at (7, -2){4};
+        \node[circle, draw = black, inner sep=1pt] (9) at (0, -3){1};
+        \node[circle, draw = black, inner sep=1pt] (10) at (2, -3){0};
+        \node[circle, draw = black, inner sep=1pt] (11) at (4, -3){2};
+        \node[circle, draw = black, inner sep=1pt] (12) at (6, -3){2};
+        \node[circle, draw = black, inner sep=1pt] (13) at (0, -5){1};
+        \node[circle, draw = black, inner sep=1pt] (14) at (3, -5){1};
+        \node[circle, draw = black, inner sep=1pt] (15) at (6, -5){{2}};
+        \node[circle, draw = black, inner sep=1pt] (16) at (2, -6){1};
+        \node[circle, draw = black, inner sep=1pt] (17) at (5, -6){{2}};
+
+        %ear 1
+        \draw[very thick, red] (9) -- (10)--(14)--(16)--(13)--(9);
+
+        %ear 2
+        \draw[very thick, blue] (14) -- (11)--(12)--(15)--(17)--(14);
+
+        %ear 3
+        \draw[very thick, lime] (9) -- (6)--(1)--(10);
+
+        %ear 4
+        \draw[very thick, purple] (12) -- (7)--(4)--(5)--(8)--(15);
+
+        %ear 5
+        \draw[very thick, cyan] (1) -- (2)--(3)--(4);
+
+    \end{tikzpicture}
+
+\end{frame}
 
 
 \end{document}
