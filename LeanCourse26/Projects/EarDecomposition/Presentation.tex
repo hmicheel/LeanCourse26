@@ -143,14 +143,43 @@ def HasOddEarDecomposition (G : SimpleGraph V) : Prop :=
 
 \begin{frame}
   \frametitle{Important Theorems}
-  \begin{itemize}
+Already implemented:
+  \begin{enumerate}
     \item Let \(k\) be the number of ears. For any ear-decomposition of a graph \(G\) we have \[k = \vert E(G) \vert - \vert V(G)\vert + 1\text{.}\]
+  \end{enumerate}
+Future work:
+  \begin{enumerate}
+    \setcounter{enumi}{1}
     \item A graph is 2-edge-connected if and only if it has an ear-decomposition
     \item A graph is 2-vertex-connected if and only if it has an open ear-decomposition
     \item A graph is factor-critical if and only if it has an odd ear-decomposition
-  \end{itemize}
+  \end{enumerate}
 
 \end{frame}
+\begin{frame}[fragile]
+  \frametitle{Proof of 1.}
+\begin{leancode}
+theorem IsPathEar.ncard_diff [Finite V] {G : SimpleGraph V}
+  {H P : G.Subgraph} (h : IsPathEar H P) :
+  (P.verts \ H.verts).ncard + 1 = (P.edgeSet \ H.edgeSet).ncard
+
+theorem IsCircuitEar.ncard_diff [Finite V] {G : SimpleGraph V}
+  {H P : G.Subgraph} (h : IsCircuitEar H P) :
+  (P.verts \ H.verts).ncard + 1 = (P.edgeSet \ H.edgeSet).ncard
+
+theorem IsEar.ncard_add_one [Finite V] {G : SimpleGraph V}
+  {H P : G.Subgraph} (h : IsEar H P) :
+  (H ⊔ P).verts.ncard + 1 + H.edgeSet.ncard
+    = H.verts.ncard + (H ⊔ P).edgeSet.ncard
+
+theorem EarBuilt.ncard_eq [Finite V] {G : SimpleGraph V}
+  {Q : G.Subgraph → G.Subgraph → Prop} {k : ℕ} {H : G.Subgraph}
+  (h : EarBuilt G Q k H) :
+  k + H.verts.ncard = H.edgeSet.ncard + 1
+\end{leancode}
+\end{frame}
+
+
 
 
 \end{document}
