@@ -2,6 +2,15 @@
 
 \usepackage{tikz}
 
+\usepackage{fontspec}
+\setmonofont{DejaVuSansM Nerd Font Mono}
+\usepackage{minted}
+
+\newmintinline[lean]{lean4}{bgcolor=white} % For inline Lean code
+\newminted[leancode]{lean4}{fontsize=\scriptsize, breaklines=true} % alternative size \tiny \scriptsize, \footnotesize
+% For code blocks
+\usemintedstyle{tango} % A colorful theme
+
 
 \title{Ear Decompositions for Simple Graphs}
 \author{Henning Micheel \and Jens Reetmeyer}
@@ -76,6 +85,60 @@ and is called \emph{odd}, if all ears are odd.
 
     \end{tikzpicture}
 
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Implementation in Lean}
+\begin{leancode}
+universe u
+variable {V : Type u}
+
+def IsPathEar {G : SimpleGraph V} (H P : G.Subgraph) : Prop :=
+  ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ u ≠ v
+  ∧ p.toSubgraph = P ∧ u ∈ H.verts ∧ v ∈ H.verts ∧
+  (∀ w ∈ p.support, w ∈ H.verts → w = u ∨ w = v) ∧
+  H.edgeSet ∩ P.edgeSet = ∅
+
+def IsCircuitEar {G : SimpleGraph V} (H P : G.Subgraph) :
+  Prop :=
+  ∃ (u : V) (c : G.Walk u u), c.IsCycle ∧ c.toSubgraph = P ∧
+  u ∈ H.verts ∧ (∀ w ∈ c.support, w ∈ H.verts → w = u)
+
+def IsEar {G : SimpleGraph V} (H P : G.Subgraph) : Prop :=
+  IsPathEar H P ∨ IsCircuitEar H P
+\end{leancode}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Implementation in Lean}
+\begin{leancode}
+inductive EarBuilt (G : SimpleGraph V) (Q : G.Subgraph →
+  G.Subgraph → Prop) : ℕ → G.Subgraph → Prop
+  | root (v : V) : EarBuilt G Q 0 (G.singletonSubgraph v)
+  | step {k: ℕ}{H P : G.Subgraph} :
+      EarBuilt G Q k H → IsEar H P → Q H P →
+      EarBuilt G Q (k+1) (H ⊔ P)
+
+def IsOpenStep {G : SimpleGraph V} (H P : G.Subgraph) : Prop :=
+  H.verts.Subsingleton ∨ IsPathEar H P
+
+def IsOddStep {G : SimpleGraph V} (_H P : G.Subgraph) : Prop :=
+  Odd P.edgeSet.ncard
+\end{leancode}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Implementation in Lean}
+\begin{leancode}
+def HasEarDecomposition (G : SimpleGraph V) : Prop :=
+  ∃k : ℕ , EarBuilt G (fun _ _ => True) k ⊤
+
+def HasOpenEarDecomposition (G : SimpleGraph V) : Prop :=
+  ∃k : ℕ ,EarBuilt G IsOpenStep k ⊤
+
+def HasOddEarDecomposition (G : SimpleGraph V) : Prop :=
+  ∃k : ℕ ,EarBuilt G IsOddStep k ⊤
+\end{leancode}
 \end{frame}
 
 
