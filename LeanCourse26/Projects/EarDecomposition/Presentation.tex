@@ -1,0 +1,52 @@
+\documentclass{beamer}
+
+\newenvironment{customdef}[1]{%
+  \vspace{\envskip}%
+  \noindent\envtitle{#1}%
+}{%
+  \par\vspace{\envskip}%
+}
+
+
+
+
+\title{Ear Decompositions for Simple Graphs}
+\author{Henning Micheel \and Jens Reetmeyer}
+\date{22. Dec. 2026}
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}
+
+\begin{definition}
+  \vspace{0.3em}
+An \emph{Ear-Decomposition} of a simple Graph \(G = (V,E)\) is a sequence of subgraphs
+\(P_0, P_1, \ldots, P_k\) of \(G\), such that \(P_0\) is a
+single vertex, \(\{V(P_1), \ldots, V(P_k)\}\) are a partition of
+\(V\), and for \(i = 1, \ldots, k\) it holds:
+
+\begin{itemize}
+    \item Either \(P_i\) is a path, whose two end-vertices are in
+          \(V(P_0) \cup \cdots \cup V(P_{i-1})\),
+    \item or \(P_i\) is a circuit, for which exactly one vertex
+          (its \emph{end-vertex}) is in
+          \(V(P_0) \cup \cdots \cup V(P_{i-1})\).
+\end{itemize}
+
+The single vertex of \(P_0\) is called \emph{root}, and \(P_1, \ldots, P_k\)
+are called \emph{ears}.
+For an ear \(P\) denote with \(\mathrm{in}(P)\) the Set of
+\emph{internal vertices}. The length of an ear is the number of its edges.
+\begin{itemize}
+    \item An Ear is called \emph{odd}, if its length is odd.
+\end{itemize}
+
+\vspace{0.3em}
+An Ear-Decomposition is called \emph{open}, if \(P_2, \ldots, P_k\) are Paths,
+and is called \emph{odd}, if all ears are odd.
+\end{definition}
+\end{frame}
+
+
+
+\end{document}
