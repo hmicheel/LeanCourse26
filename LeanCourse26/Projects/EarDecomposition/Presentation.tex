@@ -179,7 +179,30 @@ theorem EarBuilt.ncard_eq [Finite V] {G : SimpleGraph V}
 \end{leancode}
 \end{frame}
 
+\begin{frame}
+  \frametitle{Proof sketch of 2.}
+  \begin{itemize}
+    \item 2-edge-connected \(\Rightarrow\) ear-decomposition
+    \begin{itemize}
+      \item Assume not.
+      \item Take maximal subgraph H that has ear-decomposition
+      \item For any vertex not in H there are two edge disjoint paths to any vertex in H. Thus a new ear can added.
+      \item Contradicting maximality of H
+    \end{itemize}
+    \item ear-decomposition \(\Rightarrow\) 2-edge-connected
+    \begin{itemize}
+      \item Induktion over number of ears
+      \item First Ear is circuit, thus 2-edge-connected
+      \item For any vertex in the new ear there are at least 2 edge disjoint paths into the union of the previous ears
+    \end{itemize}
+  \end{itemize}
+\end{frame}
 
+\begin{frame}
+  \begin{center}
+      {\Huge Merry Christmas.}
+  \end{center}
+\end{frame}
 
 
 \end{document}
